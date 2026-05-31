@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>声子晶体隔振模拟 - 专业版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>🔊 声子晶体隔振模拟器 <span class="version-tag">v2.0 Pro</span></h1>
+            <p class="subtitle">统一周期介质框架 | T-矩阵多重散射 | 带隙优化推荐</p>
+        </header>
+
+        <div class="main-layout">
+            <aside class="control-panel">
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="params">参数</button>
+                    <button class="tab-btn" data-tab="library">结构库</button>
+                    <button class="tab-btn" data-tab="optimize">优化</button>
+                    <button class="tab-btn" data-tab="compare">对比</button>
+                </div>
+
+                <div class="tab-content active" data-tab-content="params">
+                    <div class="panel-section">
+                        <h3>结构参数</h3>
+                        <div class="control-group">
+                            <label>
+                                晶格常数 a
+                                <span class="value-display" id="latticeVal">0.010 m</span>
+                            </label>
+                            <input type="range" id="latticeConstant" min="0.002" max="0.050" step="0.001" value="0.010">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                散射体密度 ρₛ
+                                <span class="value-display" id="scattererDensityVal">7800 kg/m³</span>
+                            </label>
+                            <input type="range" id="scattererDensity" min="1000" max="20000" step="100" value="7800">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                基体密度 ρₘ
+                                <span class="value-display" id="matrixDensityVal">1200 kg/m³</span>
+                            </label>
+                            <input type="range" id="matrixDensity" min="500" max="5000" step="50" value="1200">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                填充率 f
+                                <span class="value-display" id="fillFactorVal">0.40</span>
+                            </label>
+                            <input type="range" id="fillFactor" min="0.05" max="0.80" step="0.01" value="0.40">
+                        </div>
+                        <div class="control-group">
+                            <label>结构名称</label>
+                            <input type="text" id="structureName" placeholder="可选：为结构命名" class="text-input">
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3>波源参数</h3>
+                        <div class="control-group">
+                            <label>
+                                入射频率
+                                <span class="value-display" id="frequencyVal">5000 Hz</span>
+                            </label>
+                            <input type="range" id="waveFrequency" min="500" max="50000" step="100" value="5000">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                波幅
+                                <span class="value-display" id="amplitudeVal">1.0</span>
+                            </label>
+                            <input type="range" id="waveAmplitude" min="0.1" max="3.0" step="0.1" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                动画速度
+                                <span class="value-display" id="speedVal">1.0x</span>
+                            </label>
+                            <input type="range" id="animSpeed" min="0.2" max="3.0" step="0.1" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                <input type="checkbox" id="showArrows" checked>
+                                显示振动方向箭头
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3>操作</h3>
+                        <button id="btnCompute" class="btn btn-primary">⚡ 计算带隙</button>
+                        <button id="btnAnimate" class="btn btn-success">▶ 开始动画</button>
+                        <button id="btnStop" class="btn btn-danger">■ 停止</button>
+                        <div class="btn-row">
+                            <button id="btnSaveStructure" class="btn btn-info btn-small">💾 保存结构</button>
+                            <button id="btnSaveSnapshot" class="btn btn-secondary btn-small">📸 快照</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" data-tab-content="library">
+                    <div class="panel-section">
+                        <h3>结构库</h3>
+                        <div id="structureList" class="structure-list">
+                            <p style="color:#888;">加载中...</p>
+                        </div>
+                        <div class="btn-row">
+                            <button id="btnRefreshLibrary" class="btn btn-small btn-secondary">刷新</button>
+                            <button id="btnDeleteSelected" class="btn btn-small btn-danger" disabled>删除选中</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" data-tab-content="optimize">
+                    <div class="panel-section">
+                        <h3>带隙优化推荐</h3>
+                        <div class="control-group">
+                            <label>
+                                目标频率下限
+                                <span class="value-display" id="optFreqLowVal">100 kHz</span>
+                            </label>
+                            <input type="range" id="optFreqLow" min="10" max="500" step="10" value="100">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                目标频率上限
+                                <span class="value-display" id="optFreqHighVal">300 kHz</span>
+                            </label>
+                            <input type="range" id="optFreqHigh" min="50" max="1000" step="10" value="300">
+                        </div>
+                        <div class="control-group">
+                            <label>
+                                搜索迭代次数
+                                <span class="value-display" id="optIterVal">50</span>
+                            </label>
+                            <input type="range" id="optIter" min="20" max="200" step="10" value="50">
+                        </div>
+                        <button id="btnRunOptimize" class="btn btn-primary">🔍 开始优化</button>
+                        <div id="optimizeResults" class="optimize-results">
+                            <p style="color:#888;">点击"开始优化"获取推荐参数</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" data-tab-content="compare">
+                    <div class="panel-section">
+                        <h3>频响曲线对比</h3>
+                        <p style="color:#888;font-size:12px;">选择多个结构以对比其传输谱</p>
+                        <div id="compareList" class="compare-list">
+                            <p style="color:#888;">暂无已保存结构</p>
+                        </div>
+                        <div class="btn-row">
+                            <button id="btnRefreshCompare" class="btn btn-small btn-secondary">刷新列表</button>
+                            <button id="btnClearCompare" class="btn btn-small btn-danger">清空</button>
+                        </div>
+                        <h4 style="margin-top:15px;">已选结构:</h4>
+                        <div id="compareSelected" class="compare-selected">
+                            <p style="color:#888;font-size:12px;">点击上方结构添加到对比</p>
+                        </div>
+                        <button id="btnCompareShow" class="btn btn-primary" style="margin-top:10px;">📊 显示对比</button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>计算结果</h3>
+                    <div id="resultsDisplay" class="results-display">
+                        <p>点击"计算带隙"获取结果</p>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div class="canvas-container">
+                    <h2>声子晶体周期结构 / 振型动画</h2>
+                    <canvas id="structureCanvas" width="800" height="500"></canvas>
+                    <div class="canvas-legend">
+                        <span class="legend-item"><span class="legend-color matrix"></span>基体材料</span>
+                        <span class="legend-item"><span class="legend-color scatterer"></span>散射体</span>
+                        <span class="legend-item"><span class="legend-color wave"></span>弹性波传播</span>
+                        <span class="legend-item"><span class="legend-arrow">→</span>振动方向</span>
+                    </div>
+                </div>
+
+                <div class="canvas-container" id="spectrumContainer">
+                    <h2>传输谱 / 带隙图 <span id="compareMode" style="display:none;" class="badge">对比模式</span></h2>
+                    <canvas id="spectrumCanvas" width="800" height="300"></canvas>
+                </div>
+
+                <div class="canvas-container" id="compareContainer" style="display:none;">
+                    <h2>多结构频响对比</h2>
+                    <canvas id="compareCanvas" width="800" height="300"></canvas>
+                    <div id="compareLegend" class="compare-legend"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
